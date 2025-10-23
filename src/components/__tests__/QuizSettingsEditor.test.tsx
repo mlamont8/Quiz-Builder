@@ -1,4 +1,3 @@
-import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
@@ -6,7 +5,7 @@ import QuizSettingsEditor from '../QuizSettingsEditor';
 import { Quiz } from '../../types';
 
 // Wrapper component to provide form context
-const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+const TestWrapper = ({ children }: { children: (props: { control: any }) => JSX.Element }) => {
   const { control } = useForm<Quiz>({
     defaultValues: {
       id: '',
@@ -29,7 +28,7 @@ const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
   return (
     <div>
-      {React.isValidElement(children) ? React.cloneElement(children, { control }) : children}
+      {children({ control })}
     </div>
   );
 };
@@ -38,7 +37,7 @@ describe('QuizSettingsEditor Component', () => {
   it('renders all setting sections', () => {
     render(
       <TestWrapper>
-        <QuizSettingsEditor control={{} as any} />
+        {({ control }) => <QuizSettingsEditor control={control} />}
       </TestWrapper>
     );
 
@@ -51,7 +50,7 @@ describe('QuizSettingsEditor Component', () => {
   it('renders randomization settings', () => {
     render(
       <TestWrapper>
-        <QuizSettingsEditor control={{} as any} />
+        {({ control }) => <QuizSettingsEditor control={control} />}
       </TestWrapper>
     );
 
@@ -64,7 +63,7 @@ describe('QuizSettingsEditor Component', () => {
   it('renders display options', () => {
     render(
       <TestWrapper>
-        <QuizSettingsEditor control={{} as any} />
+        {({ control }) => <QuizSettingsEditor control={control} />}
       </TestWrapper>
     );
 
@@ -77,7 +76,7 @@ describe('QuizSettingsEditor Component', () => {
   it('renders time and scoring settings', () => {
     render(
       <TestWrapper>
-        <QuizSettingsEditor control={{} as any} />
+        {({ control }) => <QuizSettingsEditor control={control} />}
       </TestWrapper>
     );
 
@@ -89,13 +88,13 @@ describe('QuizSettingsEditor Component', () => {
   it('renders input fields with correct types', () => {
     render(
       <TestWrapper>
-        <QuizSettingsEditor control={{} as any} />
+        {({ control }) => <QuizSettingsEditor control={control} />}
       </TestWrapper>
     );
 
-    const timeLimitInput = screen.getByLabelText(/Total Time Limit/);
-    const passingScoreInput = screen.getByLabelText(/Passing Score/);
-    const maxAttemptsInput = screen.getByLabelText(/Max Attempts/);
+    const timeLimitInput = screen.getByPlaceholderText('Optional - leave empty for no time limit');
+    const passingScoreInput = screen.getByPlaceholderText('70');
+    const maxAttemptsInput = screen.getByPlaceholderText('3');
 
     expect(timeLimitInput).toHaveAttribute('type', 'number');
     expect(passingScoreInput).toHaveAttribute('type', 'number');
@@ -105,7 +104,7 @@ describe('QuizSettingsEditor Component', () => {
   it('renders checkboxes for boolean settings', () => {
     render(
       <TestWrapper>
-        <QuizSettingsEditor control={{} as any} />
+        {({ control }) => <QuizSettingsEditor control={control} />}
       </TestWrapper>
     );
 
@@ -116,13 +115,13 @@ describe('QuizSettingsEditor Component', () => {
   it('has correct input attributes', () => {
     render(
       <TestWrapper>
-        <QuizSettingsEditor control={{} as any} />
+        {({ control }) => <QuizSettingsEditor control={control} />}
       </TestWrapper>
     );
 
-    const timeLimitInput = screen.getByLabelText(/Total Time Limit/);
-    const passingScoreInput = screen.getByLabelText(/Passing Score/);
-    const maxAttemptsInput = screen.getByLabelText(/Max Attempts/);
+    const timeLimitInput = screen.getByPlaceholderText('Optional - leave empty for no time limit');
+    const passingScoreInput = screen.getByPlaceholderText('70');
+    const maxAttemptsInput = screen.getByPlaceholderText('3');
 
     expect(timeLimitInput).toHaveAttribute('min', '0');
     expect(passingScoreInput).toHaveAttribute('min', '0');
@@ -133,23 +132,19 @@ describe('QuizSettingsEditor Component', () => {
   it('has correct placeholders', () => {
     render(
       <TestWrapper>
-        <QuizSettingsEditor control={{} as any} />
+        {({ control }) => <QuizSettingsEditor control={control} />}
       </TestWrapper>
     );
 
-    const timeLimitInput = screen.getByLabelText(/Total Time Limit/);
-    const passingScoreInput = screen.getByLabelText(/Passing Score/);
-    const maxAttemptsInput = screen.getByLabelText(/Max Attempts/);
-
-    expect(timeLimitInput).toHaveAttribute('placeholder', 'Optional - leave empty for no time limit');
-    expect(passingScoreInput).toHaveAttribute('placeholder', '70');
-    expect(maxAttemptsInput).toHaveAttribute('placeholder', '3');
+    expect(screen.getByPlaceholderText('Optional - leave empty for no time limit')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('70')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('3')).toBeInTheDocument();
   });
 
   it('renders additional settings section', () => {
     render(
       <TestWrapper>
-        <QuizSettingsEditor control={{} as any} />
+        {({ control }) => <QuizSettingsEditor control={control} />}
       </TestWrapper>
     );
 
@@ -163,17 +158,18 @@ describe('QuizSettingsEditor Component', () => {
   it('has proper styling classes', () => {
     const { container } = render(
       <TestWrapper>
-        <QuizSettingsEditor control={{} as any} />
+        {({ control }) => <QuizSettingsEditor control={control} />}
       </TestWrapper>
     );
 
-    expect(container.firstChild).toHaveClass('card');
+    const cardElement = container.querySelector('.card');
+    expect(cardElement).toBeInTheDocument();
   });
 
   it('renders with proper grid layout', () => {
     const { container } = render(
       <TestWrapper>
-        <QuizSettingsEditor control={{} as any} />
+        {({ control }) => <QuizSettingsEditor control={control} />}
       </TestWrapper>
     );
 
@@ -184,7 +180,7 @@ describe('QuizSettingsEditor Component', () => {
   it('has proper spacing between sections', () => {
     const { container } = render(
       <TestWrapper>
-        <QuizSettingsEditor control={{} as any} />
+        {({ control }) => <QuizSettingsEditor control={control} />}
       </TestWrapper>
     );
 

@@ -3,8 +3,8 @@ import { render, screen, act } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import Timer from '../Timer';
-import quizReducer from '../store/quizSlice';
-import { RootState } from '../store';
+import quizReducer from '../../store/quizSlice';
+import { RootState } from '../../store';
 
 // Mock timers
 jest.useFakeTimers();
